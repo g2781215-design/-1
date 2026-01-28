@@ -1,0 +1,127 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+class Vehicle {
+protected:
+    string brand;
+    string model;
+    int year;
+
+public:
+    Vehicle(string b, string m, int y)
+        : brand(b), model(m), year(y) {}
+
+    virtual void startEngine() {
+        cout << brand << " " << model << ": қозғалтқыш іске қосылды\n";
+    }
+
+    virtual void stopEngine() {
+        cout << brand << " " << model << ": қозғалтқыш тоқтатылды\n";
+    }
+
+    virtual void info() {
+        cout << brand << " " << model << " (" << year << ")" << endl;
+    }
+
+    virtual ~Vehicle() {}
+};
+
+class Car : public Vehicle {
+private:
+    int doors;
+    string transmission;
+
+public:
+    Car(string b, string m, int y, int d, string t)
+        : Vehicle(b, m, y), doors(d), transmission(t) {}
+
+    void info() override {
+        cout << "Автокөлік: ";
+        Vehicle::info();
+        cout << "Есік саны: " << doors
+             << ", Беріліс қорабы: " << transmission << endl;
+    }
+};
+
+class Motorcycle : public Vehicle {
+private:
+    string bodyType;
+    bool hasBox;
+
+public:
+    Motorcycle(string b, string m, int y, string body, bool box)
+        : Vehicle(b, m, y), bodyType(body), hasBox(box) {}
+
+    void info() override {
+        cout << "Мотоцикл: ";
+        Vehicle::info();
+        cout << "Түрі: " << bodyType
+             << ", Жүк салғыш: " << (hasBox ? "бар" : "жоқ") << endl;
+    }
+};
+
+class Garage {
+private:
+    vector<Vehicle*> vehicles;
+
+public:
+    void addVehicle(Vehicle* v) {
+        vehicles.push_back(v);
+        cout << "Көлік гаражға қосылды\n";
+    }
+
+    void removeVehicle(int index) {
+        if (index >= 0 && index < vehicles.size()) {
+            vehicles.erase(vehicles.begin() + index);
+            cout << "Көлік гараждан өшірілді\n";
+        }
+    }
+
+    void showVehicles() {
+        for (auto v : vehicles) {
+            v->info();
+        }
+    }
+};
+
+class Fleet {
+private:
+    vector<Garage> garages;
+
+public:
+    void addGarage(const Garage& g) {
+        garages.push_back(g);
+        cout << "Гараж қосылды\n";
+    }
+
+    void removeGarage(int index) {
+        if (index >= 0 && index < garages.size()) {
+            garages.erase(garages.begin() + index);
+            cout << "Гараж өшірілді\n";
+        }
+    }
+
+    Garage& getGarage(int index) {
+        return garages[index];
+    }
+};
+
+int main() {
+    Car car1("Toyota", "Camry", 2020, 4, "Автомат");
+    Motorcycle moto1("Yamaha", "R1", 2019, "Спорт", true);
+
+    Garage garage1;
+    garage1.addVehicle(&car1);
+    garage1.addVehicle(&moto1);
+
+    Fleet fleet;
+    fleet.addGarage(garage1);
+
+    cout << "\nГараждағы көліктер:\n";
+    fleet.getGarage(0).showVehicles();
+
+    return 0;
+}
